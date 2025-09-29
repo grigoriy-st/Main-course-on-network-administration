@@ -1,0 +1,73 @@
+---
+
+services:
+  hq-srv:
+    image: debian:bookworm-slim
+    hostname: hq-srv.local
+    networks:
+      vlan100:
+        ipv4_address: 192.168.100.10
+      mgmt:
+        ipv4_address: 10.255.255.10
+    privileged: true
+    command: sleep infinity
+
+  hq-cli:
+    image: debian:bookworm-slim
+    hostname: hq-cli.local
+    networks:
+      vlan200:
+        ipv4_address: 192.168.200.10
+      mgmt:
+        ipv4_address: 10.255.255.11
+    privileged: true
+    command: sleep infinity
+
+  hq-rtr:
+    image: centos:latest
+    hostname: hq-rtr.local
+    networks:
+      hq-srv-net:
+        ipv4_address: 192.168.100.1
+      hq-cli-net:
+        ipv4_address: 192.168.200.1
+      isp-hq-link:
+        ipv4_address: 172.16.4.2
+      mgmt:
+        ipv4_address: 10.255.255.1
+    privileged: true
+
+  br-rtr:
+    image: centos:latest
+    hostname: br-rtr.local
+    networks:
+      br-srv-net:
+        ipv4_address: 10.10.20.1
+      isp-br:
+        ipv4_address: 172.16.5.2
+      mgmt:
+        ipv4_address: 10.255.255.2
+    privileged: true
+
+  br-srv:
+    image: centos:lates
+    hostname: br-srv.local
+    networks:
+      br-srv-net:
+        ipv4_address: 10.10.20.10
+      mgmt-net:
+        ipv4_address: 10.255.255.20
+
+  isp:
+    image: centos:latest
+    hostname: isp.local
+    networks:
+      isp-hq-link:
+        ipv4_address: 172.16.4.1
+      isp-br-link:
+        ipv4_address: 172.16.5.1
+      mgmt-net:
+        ipv4_address: 10.255.255.254
+
+    network_mode: "host"
+    privileged: true
